@@ -2716,52 +2716,170 @@
 
     function saveDatabaseUrl() {
       const url = document.getElementById('set-database-url').value.trim();
+      state.settings = state.settings || {};
       state.settings.databaseUrl = url;
       persistState();
       const box = document.getElementById('database-status');
-      if (url && url.includes('/exec')) {
+      if (/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) {
         box.className = 'db-status ok';
-        box.textContent = 'URL Database tersimpan dan siap digunakan untuk sinkronisasi.';
+        box.textContent = 'URL Web App tersimpan. Gunakan tombol uji/ambil data untuk memeriksa koneksi.';
       } else {
         box.className = 'db-status err';
-        box.textContent = 'URL tidak valid. Pastikan berakhiran /exec dari deploy Google Apps Script.';
+        box.textContent = 'URL belum valid. Gunakan URL Web App Apps Script yang berakhiran /exec.';
       }
     }
 
+    function getDatabaseUrl_() {
+      const input = document.getElementById('set-database-url');
+      const url = (state.settings && state.settings.databaseUrl) || (input ? input.value.trim() : '');
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) {
+        throw new Error('URL Web App tidak valid. Pastikan URL berasal dari deployment Apps Script dan berakhiran /exec.');
+      }
+      return url;
+    }
+
+    function databaseJsonp_(url, params, timeoutMs = 30000) {
+      return new Promise((resolve, reject) => {
+        const callbackName = '__eraport_jsonp_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        const script = document.createElement('script');
+        let settled = false;
+        const cleanup = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          delete window[callbackName];
+          script.remove();
+        };
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Waktu tunggu habis. Periksa deployment dan izin Web App.'));
+        }, timeoutMs);
+        window[callbackName] = result => {
+          cleanup();
+          resolve(result);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Tidak dapat mengakses Web App Google Apps Script.'));
+        };
+        const query = new URLSearchParams({ ...params, callback: callbackName, _: String(Date.now()) });
+        script.src = url + '?' + query.toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    function normalizeDatabaseState_(remote) {
+      if (!remote || !Array.isArray(remote.students) || !remote.settings || typeof remote.settings !== 'object') {
+        throw new Error('Struktur database tidak sesuai. Diperlukan data.students[] dan data.settings.');
+      }
+      const normalized = { ...remote };
+      normalized.students = remote.students.filter(st => st && typeof st === 'object');
+      normalized.settings = { ...remote.settings };
+      normalized.auth = remote.auth || state.auth || { adminUsername: 'admin', adminPassword: 'admin123' };
+      normalized.groups = Array.isArray(remote.groups) ? remote.groups : [];
+      normalized.archives = Array.isArray(remote.archives) ? remote.archives : [];
+      normalized.ekskulItems = Array.isArray(remote.ekskulItems) ? remote.ekskulItems : DEFAULT_EKSKUL.map(x => ({ ...x, active: true }));
+      normalized.ekskulPredikatOptions = Array.isArray(remote.ekskulPredikatOptions) && remote.ekskulPredikatOptions.length
+        ? remote.ekskulPredikatOptions : [...DEFAULT_EKSKUL_PREDIKAT];
+      normalized.catatanOptions = Array.isArray(remote.catatanOptions) && remote.catatanOptions.length
+        ? remote.catatanOptions : DEFAULT_CATATAN_OPTIONS.map(x => ({ ...x }));
+      normalized.settings.databaseUrl = normalized.settings.databaseUrl || (state.settings && state.settings.databaseUrl) || '';
+      normalized.students.forEach(st => {
+        if (!st.id) st.id = 'db-' + String(st.nis || st.nama || Math.random()).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+        if (!st.grades || typeof st.grades !== 'object') st.grades = {};
+        if (!st.ekskul || typeof st.ekskul !== 'object') st.ekskul = {};
+      });
+      return normalized;
+    }
+
     async function syncToDatabase() {
-      const url = state.settings.databaseUrl || document.getElementById('set-database-url').value.trim();
       const box = document.getElementById('database-status');
-      if (!url) { showToast('Masukkan URL Database terlebih dahulu.'); return; }
-      box.className = 'db-status'; box.textContent = 'Mengirim data ke database Google Sheets...';
+      let url;
+      try { url = getDatabaseUrl_(); }
+      catch (e) { box.className = 'db-status err'; box.textContent = e.message; showToast(e.message); return; }
+
+      box.className = 'db-status';
+      box.textContent = 'Mengirim snapshot data ke Google Sheets...';
+      const updatedAt = new Date().toISOString();
+      const payload = {
+        action: 'save',
+        schemaVersion: 3,
+        updatedAt,
+        data: state
+      };
+
+      // Kirim sebagai form-urlencoded agar terbaca sebagai e.parameter.payload di Apps Script.
+      let frame = document.getElementById('__eraport_db_frame');
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.name = '__eraport_db_frame';
+        frame.id = '__eraport_db_frame';
+        frame.style.display = 'none';
+        document.body.appendChild(frame);
+      }
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = url;
+      form.target = frame.name;
+      form.enctype = 'application/x-www-form-urlencoded';
+      form.style.display = 'none';
+      const field = document.createElement('textarea');
+      field.name = 'payload';
+      field.value = JSON.stringify(payload);
+      form.appendChild(field);
+      document.body.appendChild(form);
+
       try {
-        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sync', state }) });
-        box.className = 'db-status ok'; box.textContent = 'Permintaan sinkronisasi terkirim ke Google Sheets.';
-        showToast('Data dikirim ke database!');
+        form.submit();
+        form.remove();
+        // POST lintas-domain tidak dapat membaca isi respons iframe. Karena itu,
+        // verifikasi dilakukan dengan membaca kembali updatedAt melalui JSONP.
+        await new Promise(resolve => setTimeout(resolve, 1800));
+        const check = await databaseJsonp_(url, { action: 'get' }, 45000);
+        if (!check || !check.ok || !check.data || check.updatedAt !== updatedAt) {
+          throw new Error((check && check.message) || 'Server belum mengonfirmasi snapshot terbaru. Coba ulangi.');
+        }
+        box.className = 'db-status ok';
+        box.textContent = `Sinkronisasi terverifikasi. ${check.data.students.length} santri tersimpan (${new Date(check.updatedAt).toLocaleString('id-ID')}).`;
+        showToast('Data berhasil disimpan dan diverifikasi di Google Sheets.');
       } catch (e) {
-        box.className = 'db-status err'; box.textContent = 'Gagal terhubung ke database: ' + e.message;
+        box.className = 'db-status err';
+        box.textContent = 'Penyimpanan belum dapat diverifikasi: ' + e.message + ' Periksa Executions di Apps Script.';
+        showToast('Sinkronisasi belum terverifikasi.');
+      } finally {
+        form.remove();
       }
     }
 
     async function syncFromDatabase() {
-      const url = state.settings.databaseUrl || document.getElementById('set-database-url').value.trim();
       const box = document.getElementById('database-status');
-      if (!url) { showToast('Masukkan URL Database terlebih dahulu.'); return; }
-      box.className = 'db-status'; box.textContent = 'Mengambil data dari database Google Sheets...';
+      let url;
+      try { url = getDatabaseUrl_(); }
+      catch (e) { box.className = 'db-status err'; box.textContent = e.message; showToast(e.message); return; }
+
+      box.className = 'db-status';
+      box.textContent = 'Mengambil data dari database Google Sheets...';
       try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data && data.students) {
-          state = data;
-          state.ekskulPredikatOptions = Array.isArray(state.ekskulPredikatOptions) && state.ekskulPredikatOptions.length ? state.ekskulPredikatOptions : [...DEFAULT_EKSKUL_PREDIKAT];
-          state.catatanOptions = Array.isArray(state.catatanOptions) && state.catatanOptions.length ? state.catatanOptions : DEFAULT_CATATAN_OPTIONS.map(x => ({ ...x }));
-          persistState();
-          populateSelectors();
-          if (state.students.length) loadStudentIntoForm(state.students[0].id);
-          box.className = 'db-status ok'; box.textContent = `Berhasil memuat ${state.students.length} santri dari database.`;
-          showToast('Data berhasil diambil dari database!');
-        }
+        const result = await databaseJsonp_(url, { action: 'get' }, 45000);
+        if (!result || !result.ok) throw new Error((result && result.message) || 'Database mengembalikan respons tidak valid.');
+        if (!result.data) throw new Error(result.message || 'Database belum memiliki snapshot data.');
+
+        // Validasi dahulu. State lama tidak disentuh jika respons tidak valid.
+        const imported = normalizeDatabaseState_(result.data);
+        state = imported;
+        persistState();
+        currentStudentId = state.students.length ? state.students[0].id : null;
+        populateSelectors();
+        if (currentStudentId) loadStudentIntoForm(currentStudentId);
+        else if (typeof clearStudentForm === 'function') clearStudentForm();
+
+        box.className = 'db-status ok';
+        box.textContent = `Berhasil mengambil ${state.students.length} santri dari database${result.updatedAt ? ' • diperbarui ' + new Date(result.updatedAt).toLocaleString('id-ID') : ''}.`;
+        showToast('Data berhasil diambil dari Google Sheets!');
       } catch (e) {
-        box.className = 'db-status err'; box.textContent = 'Gagal mengambil data (cek izin Web App / CORS).';
+        box.className = 'db-status err';
+        box.textContent = 'Gagal mengambil data: ' + e.message;
+        showToast('Pengambilan data gagal. Data lokal tetap dipertahankan.');
       }
     }
 
