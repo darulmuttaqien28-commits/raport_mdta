@@ -23,7 +23,6 @@
       --radius: 10px;
     }
 
-
     /* Tema pilihan: mengambil sistem tema Emerald, Gelap, dan Emas dari versi pertama */
     html[data-theme="emerald"] {
       --emerald: #006B35; --emerald-dark: #004D26; --emerald-light: #008A45;
@@ -741,7 +740,7 @@
       .app-header { position: static; }
       .brand-title { font-size: 14px; }
     }
-  
+
     .auth-gate{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#052e24,#0b6845);display:flex;align-items:center;justify-content:center;padding:20px}
     .auth-gate.hidden{display:none}.auth-card{width:min(420px,100%);background:#fff;color:#14231b;padding:30px;border-radius:18px;box-shadow:0 20px 70px #0006;display:grid;gap:10px}
     .auth-card h2{margin:0;color:#064e3b;text-align:center}.auth-card p,.auth-card small{text-align:center;color:#526158}
@@ -749,7 +748,7 @@
     .auth-mark{margin:auto;background:#064e3b;color:white;border-radius:50%;width:62px;height:62px;display:grid;place-items:center;font-weight:900}
     #auth-error{color:#b91c1c;font-size:13px;min-height:18px}.auth-userbar{display:flex;align-items:center;gap:8px;color:#fff;font-size:12px}
     .management-row{align-items:center}
-</style>
+  </style>
 </head>
 <body>
 
@@ -765,7 +764,6 @@
       <small>Akun awal administrator: <b>admin</b> / <b>admin123</b>. Segera ubah setelah masuk.</small>
     </form>
   </div>
-
 
   <!-- ================= HEADER GLOBAL ================= -->
   <header class="app-header no-print">
@@ -946,7 +944,7 @@
                 <tr>
                   <th style="width:40px;">No</th>
                   <th>Kegiatan Ekstrakurikuler</th>
-                  <th style="width:150px;">Predikat</th>
+                  <th style="width:180px;">Predikat</th>
                   <th>Keterangan</th>
                 </tr>
               </thead>
@@ -975,18 +973,8 @@
           </div>
           <div class="form-group" style="margin-top:10px;">
             <label>Catatan Wali Kelas (Pilih dari daftar)</label>
-            <select id="f-catatan" class="form-control">
-              <option value="">-- Pilih catatan wali kelas --</option>
-              <option value="Alhamdulillah, ananda menunjukkan perkembangan belajar yang sangat baik. Pertahankan prestasi dan akhlak mulia.">Perkembangan sangat baik</option>
-              <option value="Ananda telah mengikuti pembelajaran dengan baik. Terus tingkatkan semangat belajar dan kedisiplinan.">Belajar dan disiplin baik</option>
-              <option value="Ananda memiliki potensi yang baik. Perlu lebih tekun berlatih membaca Al-Qur’an dan mengulang pelajaran di rumah.">Perlu meningkatkan latihan membaca Al-Qur’an</option>
-              <option value="Ananda perlu meningkatkan kedisiplinan, keaktifan, dan ketekunan dalam mengikuti pembelajaran.">Perlu meningkatkan kedisiplinan</option>
-              <option value="Ananda menunjukkan sikap santun dan menghormati guru serta teman. Pertahankan akhlak terpuji ini.">Sikap dan akhlak baik</option>
-              <option value="Ananda perlu bimbingan dan pendampingan lebih lanjut di rumah agar hasil belajar semakin meningkat.">Perlu pendampingan di rumah</option>
-              <option value="Kehadiran dan partisipasi ananda sangat baik. Terus pertahankan kebiasaan positif ini.">Kehadiran dan partisipasi baik</option>
-              <option value="Ananda telah menyelesaikan pembelajaran semester ini dengan baik. Semoga semakin rajin belajar dan beribadah.">Penutup semester baik</option>
-            </select>
-            <small class="helper-note">Catatan dipilih dari daftar agar redaksi rapor seragam. Pilihan yang pernah tersimpan tetap dipertahankan saat data lama dibuka.</small>
+            <select id="f-catatan" class="form-control"></select>
+            <small class="helper-note">Daftar catatan wali kelas dapat ditambah, diedit, dan dihapus melalui menu <b>7. Pengaturan &amp; Backup</b>.</small>
           </div>
 
           <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
@@ -1205,6 +1193,16 @@
         <div id="ekskul-manager"></div>
         <button type="button" class="btn btn-outline btn-sm" onclick="addEkskul()">+ Tambah Kegiatan</button>
 
+        <div class="section-divider">Pengaturan Pilihan Penilaian (Predikat) Ekstrakurikuler</div>
+        <p class="helper-note">Atur daftar pilihan predikat/penilaian untuk kegiatan ekstrakurikuler yang muncul pada menu dropdown di form Isian Nilai &amp; Biodata.</p>
+        <div id="ekskul-predikat-manager"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addEkskulPredikat()">+ Tambah Pilihan Predikat</button>
+
+        <div class="section-divider">Pengaturan Daftar Catatan Wali Kelas</div>
+        <p class="helper-note">Atur daftar pilihan catatan wali kelas. Label singkat tampil di menu dropdown, sedangkan teks lengkap akan dicetak di raport.</p>
+        <div id="catatan-manager"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addCatatanOption()">+ Tambah Catatan Wali Kelas</button>
+
         <div class="section-divider">Logo Madrasah (Default: SVG Asli MDTA Darul Muttaqien)</div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px;">
           <img id="set-logo-preview" alt="Preview Logo" style="width:78px; height:78px; object-fit:contain; border:1.5px solid var(--border); border-radius:8px; padding:4px; background:#fff;" />
@@ -1308,6 +1306,47 @@
       { id: 'pramuka', name: 'Pramuka / Olahraga Islami' }
     ];
 
+    const DEFAULT_EKSKUL_PREDIKAT = [
+      'A (Sangat Baik)',
+      'B (Baik)',
+      'C (Cukup)'
+    ];
+
+    const DEFAULT_CATATAN_OPTIONS = [
+      {
+        label: 'Perkembangan sangat baik',
+        text: 'Alhamdulillah, ananda menunjukkan perkembangan belajar yang sangat baik. Pertahankan prestasi dan akhlak mulia.'
+      },
+      {
+        label: 'Belajar dan disiplin baik',
+        text: 'Ananda telah mengikuti pembelajaran dengan baik. Terus tingkatkan semangat belajar dan kedisiplinan.'
+      },
+      {
+        label: 'Perlu meningkatkan latihan membaca Al-Qur’an',
+        text: 'Ananda memiliki potensi yang baik. Perlu lebih tekun berlatih membaca Al-Qur’an dan mengulang pelajaran di rumah.'
+      },
+      {
+        label: 'Perlu meningkatkan kedisiplinan',
+        text: 'Ananda perlu meningkatkan kedisiplinan, keaktifan, dan ketekunan dalam mengikuti pembelajaran.'
+      },
+      {
+        label: 'Sikap dan akhlak baik',
+        text: 'Ananda menunjukkan sikap santun dan menghormati guru serta teman. Pertahankan akhlak terpuji ini.'
+      },
+      {
+        label: 'Perlu pendampingan di rumah',
+        text: 'Ananda perlu bimbingan dan pendampingan lebih lanjut di rumah agar hasil belajar semakin meningkat.'
+      },
+      {
+        label: 'Kehadiran dan partisipasi baik',
+        text: 'Kehadiran dan partisipasi ananda sangat baik. Terus pertahankan kebiasaan positif ini.'
+      },
+      {
+        label: 'Penutup semester baik',
+        text: 'Ananda telah menyelesaikan pembelajaran semester ini dengan baik. Semoga semakin rajin belajar dan beribadah.'
+      }
+    ];
+
     function buildDefaultStudents() {
       return [
         {
@@ -1405,6 +1444,8 @@
           {id:'B', name:'Kelompok B', wali:'Ramdani, S.Pd.I', username:'waliB', password:'waliB123', active:true}
         ],
         ekskulItems: DEFAULT_EKSKUL.map(x => ({...x, active:true})),
+        ekskulPredikatOptions: [...DEFAULT_EKSKUL_PREDIKAT],
+        catatanOptions: DEFAULT_CATATAN_OPTIONS.map(x => ({...x})),
         students: buildDefaultStudents(),
         archives: [
           {
@@ -1434,6 +1475,8 @@
             parsed.groups.forEach(g => { g.username = g.username || ''; g.password = g.password || ''; });
             parsed.auth = parsed.auth || {adminUsername:'admin',adminPassword:'admin123'};
             parsed.ekskulItems = Array.isArray(parsed.ekskulItems) ? parsed.ekskulItems : DEFAULT_EKSKUL.map(x=>({...x,active:true}));
+            parsed.ekskulPredikatOptions = Array.isArray(parsed.ekskulPredikatOptions) && parsed.ekskulPredikatOptions.length ? parsed.ekskulPredikatOptions : [...DEFAULT_EKSKUL_PREDIKAT];
+            parsed.catatanOptions = Array.isArray(parsed.catatanOptions) && parsed.catatanOptions.length ? parsed.catatanOptions : DEFAULT_CATATAN_OPTIONS.map(x=>({...x}));
             parsed.settings.namaMadrasah = parsed.settings.namaMadrasah || 'MADRASAH DINIYAH TAKMILIYAH AWALIYAH DARUL MUTTAQIEN';
             parsed.settings.legalitasYayasan = parsed.settings.legalitasYayasan || 'Akte Notaris Emmy Natalia, S.H No. 21 Tgl 16 Februari 2021';
             parsed.settings.teleponMadrasah = parsed.settings.teleponMadrasah || '0853-8227-9767';
@@ -1719,7 +1762,6 @@
         'Nama Ibu',
         'Pekerjaan Ibu'
       ];
-      // Contoh baris dengan tanda ="..." agar Excel mengunci format NIK sebagai teks
       const sampleRow1 = [
         'Ahmad Fauzan Pratama',
         '="1602011805120099"',
@@ -1803,7 +1845,6 @@
           const nama = cleanExcelTextLock(cols[0]);
           if (!nama) continue;
           const nis = cleanExcelTextLock(cols[1]);
-          // Filter duplikat berdasarkan NIS (jika ada) atau Nama
           const isDuplicate = state.students.some(st =>
             (nis && st.nis && String(st.nis) === String(nis)) ||
             st.nama.trim().toLowerCase() === nama.toLowerCase()
@@ -1910,8 +1951,12 @@
       document.getElementById('f-alpa').value = s.alpa || 0;
       document.getElementById('f-keputusan').value = s.keputusan || 'Naik ke Kelas 2 MDTA';
 
+      // Dropdown Catatan Wali Kelas (dinamis dari Pengaturan)
       const catSel = document.getElementById('f-catatan');
       const savedCat = s.catatan || '';
+      const catatanList = state.catatanOptions || DEFAULT_CATATAN_OPTIONS;
+      catSel.innerHTML = `<option value="">-- Pilih catatan wali kelas --</option>` +
+        catatanList.map(c => `<option value="${escapeHTML(c.text)}">${escapeHTML(c.label || c.text.slice(0, 45))}</option>`).join('');
       if (savedCat && ![...catSel.options].some(o => o.value === savedCat)) {
         const opt = document.createElement('option');
         opt.value = savedCat;
@@ -1940,21 +1985,24 @@
         `;
       }).join('');
 
-      // Render tabel ekstrakurikuler
+      // Render tabel ekstrakurikuler (dropdown predikat dinamis dari Pengaturan)
       const ebody = document.getElementById('ekskul-tbody');
       const activeEkskul = getActiveEkskul();
+      const predList = state.ekskulPredikatOptions || DEFAULT_EKSKUL_PREDIKAT;
       ebody.innerHTML = activeEkskul.map((ex, idx) => {
         const data = (s.ekskul && s.ekskul[ex.id]) ? s.ekskul[ex.id] : { predikat: '-', ket: '-' };
+        const currentPred = data.predikat || '-';
+        const hasCurrent = currentPred === '-' || predList.includes(currentPred);
+        const optionsHTML = `<option value="-" ${currentPred === '-' ? 'selected' : ''}>-</option>` +
+          predList.map(p => `<option value="${escapeHTML(p)}" ${currentPred === p ? 'selected' : ''}>${escapeHTML(p)}</option>`).join('') +
+          (!hasCurrent ? `<option value="${escapeHTML(currentPred)}" selected>${escapeHTML(currentPred)}</option>` : '');
         return `
           <tr>
             <td>${idx + 1}</td>
             <td><strong>${escapeHTML(ex.name)}</strong></td>
             <td>
               <select class="form-control ekskul-pred" data-ex="${ex.id}">
-                <option value="-" ${data.predikat === '-' ? 'selected' : ''}>-</option>
-                <option value="A (Sangat Baik)" ${data.predikat === 'A (Sangat Baik)' ? 'selected' : ''}>A (Sangat Baik)</option>
-                <option value="B (Baik)" ${data.predikat === 'B (Baik)' ? 'selected' : ''}>B (Baik)</option>
-                <option value="C (Cukup)" ${data.predikat === 'C (Cukup)' ? 'selected' : ''}>C (Cukup)</option>
+                ${optionsHTML}
               </select>
             </td>
             <td>
@@ -2498,7 +2546,7 @@
     }
 
     // =========================================================
-    // 12. TAB 7: PENGATURAN, KELOMPOK, EKSKUL, BACKUP & SYNC
+    // 12. TAB 7: PENGATURAN, KELOMPOK, EKSKUL, PREDIKAT, CATATAN, BACKUP & SYNC
     // =========================================================
     function loadSettingsToForm() {
       document.getElementById('set-admin-user').value = (state.auth && state.auth.adminUsername) || 'admin';
@@ -2517,6 +2565,8 @@
       document.getElementById('set-logo-preview').src = getLogoSrc();
       renderGroupsManager();
       renderEkskulManager();
+      renderEkskulPredikatManager();
+      renderCatatanManager();
     }
 
     function renderGroupsManager() {
@@ -2563,6 +2613,61 @@
     function removeEkskul(i) {
       state.ekskulItems.splice(i, 1);
       renderEkskulManager();
+    }
+
+    function renderEkskulPredikatManager() {
+      const box = document.getElementById('ekskul-predikat-manager');
+      if (!box) return;
+      const list = state.ekskulPredikatOptions || [];
+      box.innerHTML = list.map((val, i) => `
+        <div class="management-row" style="grid-template-columns: 1fr auto;">
+          <input type="text" class="form-control" value="${escapeHTML(val)}" placeholder="Contoh: A (Sangat Baik)" onchange="state.ekskulPredikatOptions[${i}]=this.value.trim()" />
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeEkskulPredikat(${i})">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function addEkskulPredikat() {
+      state.ekskulPredikatOptions = state.ekskulPredikatOptions || [...DEFAULT_EKSKUL_PREDIKAT];
+      state.ekskulPredikatOptions.push('D (Kurang)');
+      renderEkskulPredikatManager();
+    }
+
+    function removeEkskulPredikat(i) {
+      if ((state.ekskulPredikatOptions || []).length <= 1) {
+        showToast('Minimal harus ada 1 pilihan predikat ekstrakurikuler.');
+        return;
+      }
+      state.ekskulPredikatOptions.splice(i, 1);
+      renderEkskulPredikatManager();
+    }
+
+    function renderCatatanManager() {
+      const box = document.getElementById('catatan-manager');
+      if (!box) return;
+      const list = state.catatanOptions || [];
+      box.innerHTML = list.map((item, i) => `
+        <div class="management-row" style="grid-template-columns: 220px 1fr auto;">
+          <input type="text" class="form-control" value="${escapeHTML(item.label)}" placeholder="Label dropdown" onchange="state.catatanOptions[${i}].label=this.value.trim()" />
+          <input type="text" class="form-control" value="${escapeHTML(item.text)}" placeholder="Teks catatan lengkap di raport" onchange="state.catatanOptions[${i}].text=this.value.trim()" />
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeCatatanOption(${i})">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function addCatatanOption() {
+      state.catatanOptions = state.catatanOptions || DEFAULT_CATATAN_OPTIONS.map(x => ({ ...x }));
+      state.catatanOptions.push({ label: 'Catatan baru', text: 'Tuliskan teks catatan wali kelas di sini.' });
+      renderCatatanManager();
+    }
+
+    function removeCatatanOption(i) {
+      if ((state.catatanOptions || []).length <= 1) {
+        showToast('Minimal harus ada 1 pilihan catatan wali kelas.');
+        return;
+      }
+      state.catatanOptions.splice(i, 1);
+      renderCatatanManager();
     }
 
     function saveSettings() {
@@ -2647,6 +2752,8 @@
         const data = await res.json();
         if (data && data.students) {
           state = data;
+          state.ekskulPredikatOptions = Array.isArray(state.ekskulPredikatOptions) && state.ekskulPredikatOptions.length ? state.ekskulPredikatOptions : [...DEFAULT_EKSKUL_PREDIKAT];
+          state.catatanOptions = Array.isArray(state.catatanOptions) && state.catatanOptions.length ? state.catatanOptions : DEFAULT_CATATAN_OPTIONS.map(x => ({ ...x }));
           persistState();
           populateSelectors();
           if (state.students.length) loadStudentIntoForm(state.students[0].id);
@@ -2679,6 +2786,8 @@
             parsed.groups.forEach(g => { g.username = g.username || ''; g.password = g.password || ''; });
             parsed.auth = parsed.auth || {adminUsername:'admin',adminPassword:'admin123'};
             parsed.ekskulItems = Array.isArray(parsed.ekskulItems) ? parsed.ekskulItems : DEFAULT_EKSKUL.map(x => ({ ...x, active: true }));
+            parsed.ekskulPredikatOptions = Array.isArray(parsed.ekskulPredikatOptions) && parsed.ekskulPredikatOptions.length ? parsed.ekskulPredikatOptions : [...DEFAULT_EKSKUL_PREDIKAT];
+            parsed.catatanOptions = Array.isArray(parsed.catatanOptions) && parsed.catatanOptions.length ? parsed.catatanOptions : DEFAULT_CATATAN_OPTIONS.map(x => ({ ...x }));
             parsed.archives = Array.isArray(parsed.archives) ? parsed.archives : [];
             parsed.students = parsed.students.filter(st => st && typeof st === 'object' && st.id && st.nama);
             state = parsed;
