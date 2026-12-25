@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="emerald">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-Raport MDTA Darul Muttaqien Talang Pangeran - Revisi Bersih</title>
+  <title>E-Raport MDTA Darul Muttaqien Talang Pangeran - Edisi Gabungan</title>
   <style>
     :root {
       /* Warna Hijau & Emas Lebih Tajam & Kontras Tinggi */
@@ -22,6 +22,35 @@
       --danger: #dc2626;
       --radius: 10px;
     }
+
+
+    /* Tema pilihan: mengambil sistem tema Emerald, Gelap, dan Emas dari versi pertama */
+    html[data-theme="emerald"] {
+      --emerald: #006B35; --emerald-dark: #004D26; --emerald-light: #008A45;
+      --emerald-soft: #e3f9ec; --gold: #E8B93F; --gold-dark: #A87312;
+      --gold-soft: #fff8d6; --bg: #edf3ef; --card: #ffffff; --text: #0b1320;
+      --muted: #4b5563; --border: #b7c4bb; --danger: #dc2626;
+    }
+    html[data-theme="dark"] {
+      --emerald: #10b981; --emerald-dark: #064e3b; --emerald-light: #34d399;
+      --emerald-soft: #123b32; --gold: #fbbf24; --gold-dark: #f59e0b;
+      --gold-soft: #451a03; --bg: #0f172a; --card: #1e293b; --text: #f1f5f9;
+      --muted: #a7b4c5; --border: #475569; --danger: #f87171;
+    }
+    html[data-theme="gold"] {
+      --emerald: #78350f; --emerald-dark: #5b2c0a; --emerald-light: #92400e;
+      --emerald-soft: #fef3c7; --gold: #d97706; --gold-dark: #92400e;
+      --gold-soft: #fffbeb; --bg: #faf8f5; --card: #ffffff; --text: #1c1917;
+      --muted: #78716c; --border: #d6c8b5; --danger: #dc2626;
+    }
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .form-control,
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea { color: var(--text); background-color: var(--card); }
+    .theme-switcher { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .theme-switcher button { border:1px solid rgba(255,255,255,.55); color:#fff; background:rgba(255,255,255,.13); border-radius:999px; padding:6px 10px; cursor:pointer; font-size:12px; font-weight:700; }
+    .theme-switcher button[aria-pressed="true"] { background:var(--gold); color:#1f2937; border-color:var(--gold); }
 
     * {
       box-sizing: border-box !important;
@@ -442,7 +471,7 @@
       padding: 10mm 12mm;
     }
 
-    /* Cover Bersih Tanpa Bingkai */
+    /* Cover Cantik Warna Tajam */
     .print-page.cover-page {
       width: 210mm;
       height: 297mm;
@@ -462,8 +491,10 @@
       position: relative;
       z-index: 1;
     }
+    .print-page.cover-page::before,
+    .print-page.cover-page::after { content: none !important; }
     .cover-page .cover-kicker {
-      color: #9A6700;
+      color: #14532D;
       font-size: 9.5pt;
       font-weight: 800;
       letter-spacing: 3px;
@@ -478,7 +509,7 @@
       margin-top: 3mm;
     }
     .cover-page .cover-subtitle {
-      color: #9A6700;
+      color: #14532D;
       font-size: 10.5pt;
       font-weight: 800;
       letter-spacing: 2px;
@@ -498,12 +529,12 @@
       font-size: 17.5pt;
       font-weight: 900;
       padding: 3.5mm 8mm;
-      border-top: 2px solid #F5B800;
-      border-bottom: 2px solid #F5B800;
+      border-top: 2px solid #166534;
+      border-bottom: 2px solid #166534;
       display: inline-block;
       min-width: 105mm;
       max-width: 145mm;
-      background: rgba(255, 248, 214, 0.35);
+      background: transparent;
     }
 
     .cover-page .cover-yayasan { color:#004D26; font-size:12pt; font-weight:900; letter-spacing:1px; text-transform:uppercase; }
@@ -710,13 +741,35 @@
       .app-header { position: static; }
       .brand-title { font-size: 14px; }
     }
-  </style>
+  
+    .auth-gate{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#052e24,#0b6845);display:flex;align-items:center;justify-content:center;padding:20px}
+    .auth-gate.hidden{display:none}.auth-card{width:min(420px,100%);background:#fff;color:#14231b;padding:30px;border-radius:18px;box-shadow:0 20px 70px #0006;display:grid;gap:10px}
+    .auth-card h2{margin:0;color:#064e3b;text-align:center}.auth-card p,.auth-card small{text-align:center;color:#526158}
+    .auth-card label{font-weight:700;margin-top:5px}.auth-card input{padding:12px;border:1px solid #aab7ae;border-radius:8px;font-size:16px}
+    .auth-mark{margin:auto;background:#064e3b;color:white;border-radius:50%;width:62px;height:62px;display:grid;place-items:center;font-weight:900}
+    #auth-error{color:#b91c1c;font-size:13px;min-height:18px}.auth-userbar{display:flex;align-items:center;gap:8px;color:#fff;font-size:12px}
+    .management-row{align-items:center}
+</style>
 </head>
 <body>
 
+  <div id="auth-gate" class="auth-gate no-print">
+    <form class="auth-card" onsubmit="event.preventDefault(); loginUser();">
+      <div class="auth-mark">MDTA</div>
+      <h2>E-Raport Darul Muttaqien</h2>
+      <p>Masuk menggunakan akun administrator atau wali kelas.</p>
+      <label>Username</label><input id="auth-username" autocomplete="username" required>
+      <label>Password</label><input id="auth-password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-primary" type="submit">Masuk</button>
+      <div id="auth-error" role="alert"></div>
+      <small>Akun awal administrator: <b>admin</b> / <b>admin123</b>. Segera ubah setelah masuk.</small>
+    </form>
+  </div>
+
+
   <!-- ================= HEADER GLOBAL ================= -->
   <header class="app-header no-print">
-    <div class="header-inner">
+    <div class="header-inner"><div id="auth-userbar" class="auth-userbar"></div>
       <div class="brand">
         <img id="header-logo-img" alt="Logo MDTA Darul Muttaqien" class="brand-logo" />
         <div>
@@ -725,6 +778,11 @@
         </div>
       </div>
 
+      <div class="theme-switcher no-print" aria-label="Pilih tema tampilan">
+        <button type="button" data-theme-choice="emerald" onclick="setTheme('emerald')" aria-pressed="true">Emerald</button>
+        <button type="button" data-theme-choice="dark" onclick="setTheme('dark')" aria-pressed="false">Gelap</button>
+        <button type="button" data-theme-choice="gold" onclick="setTheme('gold')" aria-pressed="false">Emas</button>
+      </div>
       <div class="global-search-wrap">
         <input type="text" id="global-search-input" placeholder="Cari cepat nama santri, NIS/NIK, atau kelompok (A/B)..." oninput="handleGlobalSearch()" onfocus="handleGlobalSearch()" />
         <button class="search-clear" id="search-clear-btn" onclick="clearGlobalSearch()" title="Bersihkan">&times;</button>
@@ -1130,8 +1188,15 @@
           </div>
         </div>
 
+        <div class="section-divider">Akun Administrator</div>
+        <p class="helper-note">Ganti username dan password administrator. Setiap wali kelas dibuatkan akun tersendiri pada bagian manajemen kelompok.</p>
+        <div class="form-grid">
+          <div class="form-group"><label>Username Administrator</label><input id="set-admin-user" class="form-control" autocomplete="off"></div>
+          <div class="form-group"><label>Password Administrator Baru</label><input id="set-admin-pass" class="form-control" type="password" autocomplete="new-password" placeholder="Masukkan password baru"></div>
+        </div>
+
         <div class="section-divider">Manajemen Kelompok &amp; Wali Kelas</div>
-        <p class="helper-note">Kelompok dan wali kelas dapat ditambah tanpa batas dua kelompok. Penugasan yang tersimpan menjadi acuan periode aktif; arsip semester menyimpan nama wali kelas pada saat diarsipkan.</p>
+        <p class="helper-note">Kelompok dan wali kelas dapat ditambah tanpa batas. Untuk tahun berikutnya, ubah Tahun Pelajaran lalu tekan Tambah Kelompok; isi nama wali, username, dan password akun wali kelas. Arsip semester menyimpan nama wali pada saat diarsipkan.</p>
         <div id="groups-manager"></div>
         <button type="button" class="btn btn-outline btn-sm" onclick="addGroup()">+ Tambah Kelompok</button>
 
@@ -1318,6 +1383,7 @@
 
     function buildDefaultState() {
       return {
+        auth: {adminUsername:'admin', adminPassword:'admin123'},
         settings: {
           tahunPelajaran: '2026/2027',
           semester: 'Ganjil',
@@ -1335,8 +1401,8 @@
           logoData: ''
         },
         groups: [
-          {id:'A', name:'Kelompok A', wali:'Ahmad Roihan Azhari', active:true},
-          {id:'B', name:'Kelompok B', wali:'Ramdani, S.Pd.I', active:true}
+          {id:'A', name:'Kelompok A', wali:'Ahmad Roihan Azhari', username:'waliA', password:'waliA123', active:true},
+          {id:'B', name:'Kelompok B', wali:'Ramdani, S.Pd.I', username:'waliB', password:'waliB123', active:true}
         ],
         ekskulItems: DEFAULT_EKSKUL.map(x => ({...x, active:true})),
         students: buildDefaultStudents(),
@@ -1365,6 +1431,8 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.students && parsed.settings) {
             parsed.groups = Array.isArray(parsed.groups) && parsed.groups.length ? parsed.groups : [{id:'A',name:'Kelompok A',wali:parsed.settings.waliA||'',active:true},{id:'B',name:'Kelompok B',wali:parsed.settings.waliB||'',active:true}];
+            parsed.groups.forEach(g => { g.username = g.username || ''; g.password = g.password || ''; });
+            parsed.auth = parsed.auth || {adminUsername:'admin',adminPassword:'admin123'};
             parsed.ekskulItems = Array.isArray(parsed.ekskulItems) ? parsed.ekskulItems : DEFAULT_EKSKUL.map(x=>({...x,active:true}));
             parsed.settings.namaMadrasah = parsed.settings.namaMadrasah || 'MADRASAH DINIYAH TAKMILIYAH AWALIYAH DARUL MUTTAQIEN';
             parsed.settings.legalitasYayasan = parsed.settings.legalitasYayasan || 'Akte Notaris Emmy Natalia, S.H No. 21 Tgl 16 Februari 2021';
@@ -1387,6 +1455,17 @@
       } catch (e) {
         showToast('Gagal menyimpan ke memori lokal browser (kapasitas penuh).');
       }
+    }
+
+    const THEME_KEY = 'ERAPORT_MDTA_DM_THEME';
+    function setTheme(theme) {
+      const allowed = ['emerald', 'dark', 'gold'];
+      const selected = allowed.includes(theme) ? theme : 'emerald';
+      document.documentElement.setAttribute('data-theme', selected);
+      try { localStorage.setItem(THEME_KEY, selected); } catch (e) {}
+      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.themeChoice === selected));
+      });
     }
 
     function showToast(msg) {
@@ -1495,7 +1574,61 @@
     // =========================================================
     // 4. NAVIGASI TAB & PENCARIAN GLOBAL
     // =========================================================
+    let currentUser = null;
+    function loginUser() {
+      const u = document.getElementById('auth-username').value.trim();
+      const p = document.getElementById('auth-password').value;
+      const a = state.auth || (state.auth = {adminUsername:'admin',adminPassword:'admin123'});
+      if (u === (a.adminUsername || 'admin') && p === (a.adminPassword || 'admin123')) {
+        currentUser = {role:'admin', username:u};
+      } else {
+        const g = (state.groups || []).find(x => x.active !== false && x.username && x.username === u && x.password === p);
+        if (!g) { document.getElementById('auth-error').textContent = 'Username atau password tidak sesuai.'; return; }
+        currentUser = {role:'teacher', groupId:String(g.id), groupName:g.name, name:g.wali, username:u};
+      }
+      document.getElementById('auth-gate').classList.add('hidden');
+      applyAccessRules();
+      populateSelectors();
+      if (currentUser.role === 'teacher') {
+        const st = state.students.find(x => String(x.kelompok) === currentUser.groupId);
+        if (st) loadStudentIntoForm(st.id);
+        else { addNewStudent(); }
+      }
+      showToast('Selamat datang, ' + (currentUser.name || 'Administrator'));
+    }
+    function applyAccessRules() {
+      const admin = currentUser && currentUser.role === 'admin';
+      document.querySelectorAll('.nav-btn').forEach((b,i) => {
+        if (!admin && i >= 2) b.style.display = 'none'; else b.style.display = '';
+      });
+      const addBtn = document.querySelector('button[onclick="addNewStudent()"]');
+      if (addBtn) addBtn.style.display = '';
+      const userbar = document.getElementById('auth-userbar');
+      if (userbar) userbar.innerHTML = `<span>${escapeHTML(currentUser?.name || 'Administrator')}</span><button class="btn btn-sm btn-outline" onclick="logoutUser()">Keluar</button>`;
+      const settingsBtn = document.querySelector('.nav-btn[onclick*="tab-settings"]');
+      if (settingsBtn) settingsBtn.style.display = admin ? '' : 'none';
+      const batchGroupSel = document.getElementById('batch-group');
+      const studentGroupSel = document.getElementById('f-kelompok');
+      if (!admin) {
+        if (batchGroupSel) { batchGroupSel.value = currentUser.groupId; batchGroupSel.disabled = true; }
+        if (studentGroupSel) { studentGroupSel.value = currentUser.groupId; studentGroupSel.disabled = true; }
+        document.querySelectorAll('button').forEach(b => { if ((b.textContent || '').trim() === 'Hapus' || /hapus/i.test(b.getAttribute('onclick') || '')) b.style.display = 'none'; });
+      } else {
+        if (batchGroupSel) batchGroupSel.disabled = false;
+        if (studentGroupSel) studentGroupSel.disabled = false;
+        document.querySelectorAll('button').forEach(b => { if ((b.textContent || '').trim() === 'Hapus' || /hapus/i.test(b.getAttribute('onclick') || '')) b.style.display = ''; });
+      }
+    }
+    function logoutUser() {
+      currentUser = null;
+      document.getElementById('auth-password').value = '';
+      document.getElementById('auth-error').textContent = '';
+      document.getElementById('auth-gate').classList.remove('hidden');
+    }
+    function canAccessStudent(st) { return !currentUser || currentUser.role === 'admin' || String(st.kelompok) === currentUser.groupId; }
+
     function switchTab(tabId, btnEl) {
+      if (currentUser && currentUser.role === 'teacher' && !['tab-input','tab-batch'].includes(tabId)) { showToast('Menu ini khusus administrator.'); return; }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1586,6 +1719,7 @@
         'Nama Ibu',
         'Pekerjaan Ibu'
       ];
+      // Contoh baris dengan tanda ="..." agar Excel mengunci format NIK sebagai teks
       const sampleRow1 = [
         'Ahmad Fauzan Pratama',
         '="1602011805120099"',
@@ -1669,6 +1803,7 @@
           const nama = cleanExcelTextLock(cols[0]);
           if (!nama) continue;
           const nis = cleanExcelTextLock(cols[1]);
+          // Filter duplikat berdasarkan NIS (jika ada) atau Nama
           const isDuplicate = state.students.some(st =>
             (nis && st.nis && String(st.nis) === String(nis)) ||
             st.nama.trim().toLowerCase() === nama.toLowerCase()
@@ -1731,7 +1866,8 @@
       const sel = document.getElementById('student-selector');
       const psel = document.getElementById('print-student-select');
       renderGroupOptions();
-      const opts = state.students.map(s => `<option value="${s.id}">[Klp ${escapeHTML(s.kelompok)}] ${escapeHTML(s.nama)}</option>`).join('');
+      const visibleStudents = state.students.filter(st => canAccessStudent(st));
+      const opts = visibleStudents.map(s => `<option value="${s.id}">[Klp ${escapeHTML(s.kelompok)}] ${escapeHTML(s.nama)}</option>`).join('');
       sel.innerHTML = opts;
       psel.innerHTML = opts;
       if (currentStudentId && state.students.some(s => s.id === currentStudentId)) {
@@ -1746,7 +1882,7 @@
 
     function loadStudentIntoForm(id) {
       const s = state.students.find(item => item.id === id);
-      if (!s) return;
+      if (!s || !canAccessStudent(s)) return;
       currentStudentId = s.id;
       document.getElementById('student-selector').value = s.id;
       document.getElementById('print-student-select').value = s.id;
@@ -1838,7 +1974,7 @@
 
     function saveCurrentStudent() {
       const s = state.students.find(item => item.id === currentStudentId);
-      if (!s) return;
+      if (!s || !canAccessStudent(s)) { showToast('Akses santri ini tidak diizinkan.'); return; }
       s.nama = document.getElementById('f-nama').value.trim();
       s.nis = document.getElementById('f-nis').value.trim();
       s.kelas = '1 MDTA';
@@ -1885,7 +2021,15 @@
       showToast(`Data santri "${s.nama}" berhasil disimpan!`);
     }
 
+    function createNewStudentForGroup(defGrp) {
+      const newS = {id:'s'+Date.now(),nama:'Santri Baru',nis:'',kelas:'1 MDTA',kelompok:defGrp,isSantriBaru:true,coverPrinted:false,ttl:'',jk:'Laki-laki',agama:'Islam',anakke:'',alamat:'',hp:'',tglTerima:'',tahunMasukTP:state.settings.tahunPelajaran||'2026/2027',asalSekolah:'',ayah:'',pekAyah:'',ibu:'',pekIbu:'',grades:{},ekskul:{},sakit:0,izin:0,alpa:0,keputusan:'Naik ke Kelas 2 MDTA',catatan:''};
+      state.students.push(newS); currentStudentId=newS.id; persistState(); populateSelectors(); loadStudentIntoForm(newS.id);
+    }
     function addNewStudent() {
+      if (currentUser && currentUser.role === 'teacher') {
+        const defGrp = currentUser.groupId;
+        createNewStudentForGroup(defGrp); return;
+      }
       const defGrp = (state.groups && state.groups[0]) ? state.groups[0].id : 'A';
       const newS = {
         id: 's' + Date.now(),
@@ -1939,7 +2083,7 @@
     }
 
     function renderBatchTable() {
-      const grp = document.getElementById('batch-group').value;
+      const grp = currentUser && currentUser.role === 'teacher' ? currentUser.groupId : document.getElementById('batch-group').value;
       const subId = document.getElementById('batch-subject').value;
       const list = state.students.filter(s => String(s.kelompok) === String(grp));
       const tbody = document.getElementById('batch-tbody');
@@ -2188,7 +2332,7 @@
             <div class="cover-address">${escapeHTML(state.settings.alamatMadrasah || '')}</div>
             <div class="cover-legal">${escapeHTML(state.settings.legalitasYayasan || '')}</div>
             <div class="cover-contact">Telp. ${escapeHTML(state.settings.teleponMadrasah || '-')} &bull; ${escapeHTML(state.settings.websiteMadrasah || '-')}</div>
-            <div class="cover-year" style="margin-top:4mm;">Tahun Pelajaran Masuk: ${escapeHTML(s.tahunMasukTP || state.settings.tahunPelajaran)}</div>
+            <div class="cover-year" style="margin-top:4mm;">Tahun Pelajaran: ${escapeHTML(state.settings.tahunPelajaran)}</div>
           </div>
         </div>
 
@@ -2213,7 +2357,7 @@
             <tr><td class="num"></td><td class="lbl">&nbsp;&nbsp;a. Ayah</td><td class="sep">:</td><td>${escapeHTML(s.pekAyah || '-')}</td></tr>
             <tr><td class="num"></td><td class="lbl">&nbsp;&nbsp;b. Ibu</td><td class="sep">:</td><td>${escapeHTML(s.pekIbu || '-')}</td></tr>
           </table>
-          <div class="ttd-row" style="margin-top:22mm; justify-content:flex-end;">
+          <div class="ttd-row" style="margin-top:16mm; justify-content:flex-end;">
             <div class="ttd-box">
               <div>${escapeHTML(state.settings.tanggalRaport)}</div>
               <div>Mudir Madrasah,</div>
@@ -2357,6 +2501,8 @@
     // 12. TAB 7: PENGATURAN, KELOMPOK, EKSKUL, BACKUP & SYNC
     // =========================================================
     function loadSettingsToForm() {
+      document.getElementById('set-admin-user').value = (state.auth && state.auth.adminUsername) || 'admin';
+      document.getElementById('set-admin-pass').value = '';
       document.getElementById('set-tp').value = state.settings.tahunPelajaran || '';
       document.getElementById('set-sem').value = state.settings.semester || 'Ganjil';
       document.getElementById('set-tgl').value = state.settings.tanggalRaport || '';
@@ -2379,14 +2525,16 @@
         <div class="management-row">
           <input type="text" class="form-control" value="${escapeHTML(g.name)}" placeholder="Nama Kelompok" onchange="state.groups[${i}].name=this.value" />
           <input type="text" class="form-control" value="${escapeHTML(g.wali)}" placeholder="Nama Wali Kelas" onchange="state.groups[${i}].wali=this.value" />
+          <input type="text" class="form-control" value="${escapeHTML(g.username || '')}" placeholder="Username wali" onchange="state.groups[${i}].username=this.value" />
+          <input type="text" class="form-control" value="${escapeHTML(g.password || '')}" placeholder="Password wali (buat/ganti)" onchange="state.groups[${i}].password=this.value" />
           <button type="button" class="btn btn-danger btn-sm" onclick="removeGroup(${i})">Hapus</button>
         </div>
       `).join('');
     }
 
     function addGroup() {
-      const nextLetter = String.fromCharCode(65 + (state.groups || []).length);
-      state.groups.push({ id: nextLetter, name: `Kelompok ${nextLetter}`, wali: '', active: true });
+      const nextLetter = 'K' + (Date.now().toString().slice(-5));
+      state.groups.push({ id: nextLetter, name: `Kelompok Baru ${state.groups.length + 1}`, wali: '', username:'', password:'', active: true, mulaiTP: state.settings.tahunPelajaran });
       renderGroupsManager();
     }
 
@@ -2418,6 +2566,10 @@
     }
 
     function saveSettings() {
+      state.auth = state.auth || {adminUsername:'admin',adminPassword:'admin123'};
+      state.auth.adminUsername = document.getElementById('set-admin-user').value.trim() || 'admin';
+      const newAdminPass = document.getElementById('set-admin-pass').value;
+      if (newAdminPass) state.auth.adminPassword = newAdminPass;
       state.settings.tahunPelajaran = document.getElementById('set-tp').value.trim();
       state.settings.semester = document.getElementById('set-sem').value;
       state.settings.tanggalRaport = document.getElementById('set-tgl').value.trim();
@@ -2477,7 +2629,7 @@
       if (!url) { showToast('Masukkan URL Database terlebih dahulu.'); return; }
       box.className = 'db-status'; box.textContent = 'Mengirim data ke database Google Sheets...';
       try {
-        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'sync', state }) });
+        await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'sync', state }) });
         box.className = 'db-status ok'; box.textContent = 'Permintaan sinkronisasi terkirim ke Google Sheets.';
         showToast('Data dikirim ke database!');
       } catch (e) {
@@ -2522,7 +2674,13 @@
       reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && parsed.students && parsed.settings) {
+          if (parsed && Array.isArray(parsed.students) && parsed.settings && typeof parsed.settings === 'object') {
+            parsed.groups = Array.isArray(parsed.groups) ? parsed.groups : [];
+            parsed.groups.forEach(g => { g.username = g.username || ''; g.password = g.password || ''; });
+            parsed.auth = parsed.auth || {adminUsername:'admin',adminPassword:'admin123'};
+            parsed.ekskulItems = Array.isArray(parsed.ekskulItems) ? parsed.ekskulItems : DEFAULT_EKSKUL.map(x => ({ ...x, active: true }));
+            parsed.archives = Array.isArray(parsed.archives) ? parsed.archives : [];
+            parsed.students = parsed.students.filter(st => st && typeof st === 'object' && st.id && st.nama);
             state = parsed;
             persistState();
             populateSelectors();
@@ -2574,6 +2732,9 @@
     // 13. INISIALISASI APLIKASI
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
+      let savedTheme = 'emerald';
+      try { savedTheme = localStorage.getItem(THEME_KEY) || 'emerald'; } catch (e) {}
+      setTheme(savedTheme);
       document.getElementById('header-logo-img').src = getLogoSrc();
       document.getElementById('active-period-badge').textContent = `TP ${state.settings.tahunPelajaran} - ${state.settings.semester}`;
       initBatchSubjects();
