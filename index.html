@@ -2852,36 +2852,51 @@
     }
 
     async function syncFromDatabase() {
-      const box = document.getElementById('database-status');
-      let url;
-      try { url = getDatabaseUrl_(); }
-      catch (e) { box.className = 'db-status err'; box.textContent = e.message; showToast(e.message); return; }
+  const box = document.getElementById('database-status');
+  let url;
+  try { url = getDatabaseUrl_(); }
+  catch (e) { box.className = 'db-status err'; box.textContent = e.message; showToast(e.message); return; }
 
-      box.className = 'db-status';
-      box.textContent = 'Mengambil data dari database Google Sheets...';
-      try {
-        const result = await databaseJsonp_(url, { action: 'get' }, 45000);
-        if (!result || !result.ok) throw new Error((result && result.message) || 'Database mengembalikan respons tidak valid.');
-        if (!result.data) throw new Error(result.message || 'Database belum memiliki snapshot data.');
+  box.className = 'db-status';
+  box.textContent = 'Mengambil semua data dari database Google Sheets...';
+  try {
+    const result = await databaseJsonp_(url, { action: 'get' }, 45000);
+    if (!result || !result.ok) throw new Error((result && result.message) || 'Database mengembalikan respons tidak valid.');
+    if (!result.data) throw new Error(result.message || 'Database belum memiliki snapshot data.');
 
-        // Validasi dahulu. State lama tidak disentuh jika respons tidak valid.
-        const imported = normalizeDatabaseState_(result.data);
-        state = imported;
-        persistState();
-        currentStudentId = state.students.length ? state.students[0].id : null;
-        populateSelectors();
-        if (currentStudentId) loadStudentIntoForm(currentStudentId);
-        else if (typeof clearStudentForm === 'function') clearStudentForm();
+    // Validasi & normalisasi seluruh struktur database
+    const imported = normalizeDatabaseState_(result.data);
+    state = imported;
+    persistState();
 
-        box.className = 'db-status ok';
-        box.textContent = `Berhasil mengambil ${state.students.length} santri dari database${result.updatedAt ? ' • diperbarui ' + new Date(result.updatedAt).toLocaleString('id-ID') : ''}.`;
-        showToast('Data berhasil diambil dari Google Sheets!');
-      } catch (e) {
-        box.className = 'db-status err';
-        box.textContent = 'Gagal mengambil data: ' + e.message;
-        showToast('Pengambilan data gagal. Data lokal tetap dipertahankan.');
-      }
-    }
+    // Update identitas & logo header
+    const logoImg = document.getElementById('header-logo-img');
+    if (logoImg) logoImg.src = getLogoSrc();
+    const badge = document.getElementById('active-period-badge');
+    if (badge) badge.textContent = `TP ${state.settings.tahunPelajaran || '-'} - ${state.settings.semester || '-'}`;
+
+    // Pastikan currentStudentId valid & bisa diakses
+    const accessible = state.students.filter(st => canAccessStudent(st));
+    currentStudentId = accessible.length ? accessible[0].id : (state.students.length ? state.students[0].id : null);
+
+    // Refresh SEMUA tampilan di seluruh tab
+    populateSelectors();
+    if (currentStudentId) loadStudentIntoForm(currentStudentId);
+    renderBatchTable();
+    renderRankingTables();
+    renderLeggerTable();
+    renderArchiveTable();
+    loadSettingsToForm();
+
+    box.className = 'db-status ok';
+    box.textContent = `Berhasil mengambil semua data: ${state.students.length} santri, ${state.groups.length} kelompok, ${state.archives.length} arsip${result.updatedAt ? ' • diperbarui ' + new Date(result.updatedAt).toLocaleString('id-ID') : ''}.`;
+    showToast(`Berhasil mengambil ${state.students.length} santri dari Google Sheets!`);
+  } catch (e) {
+    box.className = 'db-status err';
+    box.textContent = 'Gagal mengambil data: ' + e.message;
+    showToast('Pengambilan data gagal. Data lokal tetap dipertahankan.');
+  }
+}
 
     function exportJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
